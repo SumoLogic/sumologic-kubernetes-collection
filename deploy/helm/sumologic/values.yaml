@@ -2828,7 +2828,7 @@ debug:
     enabled: false
     image:
       repository: public.ecr.aws/sumologic/sumologic-mock
-      tag: 2.30.0
+      tag: 2.31.0
       pullPolicy: IfNotPresent
     deployment:
       nodeSelector: {}
