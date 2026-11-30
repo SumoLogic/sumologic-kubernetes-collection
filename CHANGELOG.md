@@ -7,7 +7,37 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 <!-- towncrier release notes start -->
 
-## [v6.4.0]
+## [v6.5.0]
+
+### Released 2026-11-30
+
+### Added
+
+- feat(metrics): add `sumologic.metrics.collector.otelcol.targetAllocator.affinity`, `.nodeSelector` and `.tolerations` so the target
+  allocator can be scheduled independently of the collector [#4359]
+
+### Changed
+
+- chore(deps): bump Helm release opentelemetry-operator from 0.129.0 to 0.129.1 [#4395]
+- chore(deps): bump public.ecr.aws/sumologic/autoinstrumentation-java Docker tag to v2.34.0 [#4396]
+- chore(deps): bump Helm release opentelemetry-operator from 0.129.1 to 0.129.2 [#4397]
+- chore(deps): bump public.ecr.aws/sumologic/autoinstrumentation-nodejs Docker tag to v0.83.1 [#4398]
+- chore(deps): bump public.ecr.aws/sumologic/telegraf Docker tag to v1.40.4 [#4399]
+
+### Fixed
+
+- fix(deps): bump kubernetes-tools-kubectl to 2.31.0 (kubectl v1.37.3, Go 1.26.11) to fix Go stdlib CVEs reported in VM-17402 and VM-17919
+  [#4401]
+
+[#4359]: https://github.com/SumoLogic/sumologic-kubernetes-collection/pull/4359
+[#4395]: https://github.com/SumoLogic/sumologic-kubernetes-collection/pull/4395
+[#4396]: https://github.com/SumoLogic/sumologic-kubernetes-collection/pull/4396
+[#4397]: https://github.com/SumoLogic/sumologic-kubernetes-collection/pull/4397
+[#4398]: https://github.com/SumoLogic/sumologic-kubernetes-collection/pull/4398
+[#4399]: https://github.com/SumoLogic/sumologic-kubernetes-collection/pull/4399
+[#4401]: https://github.com/SumoLogic/sumologic-kubernetes-collection/pull/4401
+
+[v6.5.0]: https://github.com/SumoLogic/sumologic-kubernetes-collection/releases/v6.5.0## [v6.4.0]
 
 ### Released 2026-11-17
 
