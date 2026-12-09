@@ -33,12 +33,14 @@ extensions:
     endpoint: {{ template "sumologic.healthEndpoint" . }}
   pprof: {}
 
+{{- if or (eq .Values.sumologic.useExporterBatching false) .Values.sumologic.logs.systemd.enabled }}
 processors:
+{{- if eq .Values.sumologic.useExporterBatching false }}
   batch:
     send_batch_max_size: 2000
     send_batch_size: 1000
     timeout: 1s
-
+{{- end }}
 {{- if .Values.sumologic.logs.systemd.enabled }}
   ## copy _SYSTEMD_UNIT, SYSLOG_FACILITY, _HOSTNAME and PRIORITY from body to attributes
   ## so they can be used by metadata processors same way like for fluentd
@@ -60,6 +62,7 @@ processors:
         type: remove
       - field: body.__MONOTONIC_TIMESTAMP
         type: remove
+{{- end }}
 {{- end }}
 
 receivers:

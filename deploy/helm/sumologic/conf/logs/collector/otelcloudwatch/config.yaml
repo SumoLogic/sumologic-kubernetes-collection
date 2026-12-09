@@ -31,10 +31,12 @@ extensions:
   pprof: {}
 
 processors:
+{{- if eq .Values.sumologic.useExporterBatching false }}
   batch:
     send_batch_max_size: 2000
     send_batch_size: 1000
     timeout: 1s
+{{- end }}
   transform/set_source_identifier:
     error_mode: ignore
     log_statements:

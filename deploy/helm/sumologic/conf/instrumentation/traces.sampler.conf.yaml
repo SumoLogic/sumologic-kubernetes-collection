@@ -106,6 +106,7 @@ processors:
     ## Max number of traces for which decisions are kept in memory
     num_traces: 200000
 
+{{- if eq .Values.sumologic.useExporterBatching false }}
   ## The batch processor accepts spans and places them into batches grouped by node and resource
   batch:
     ## Number of spans after which a batch will be sent regardless of time
@@ -114,6 +115,7 @@ processors:
     send_batch_max_size: 512
     ## Time duration after which a batch will be sent regardless of size
     timeout: 5s
+{{- end }}
 
 extensions:
   health_check:
