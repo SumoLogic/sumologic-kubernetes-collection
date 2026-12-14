@@ -1,4 +1,7 @@
 exporters:
+{{- if eq (include "sumologic.dataVolumeTelemetry.enabled" .) "true" }}
+{{ include "sumologic.dataVolumeTelemetry.exporters" (dict "Values" .Values "Chart" .Chart "fileStorage" .Values.metadata.persistence.enabled) | indent 2 }}
+{{- end }}
 {{- if eq .Values.debug.logs.metadata.print true }}
   debug:
     verbosity: detailed
@@ -175,6 +178,9 @@ extensions:
 {{ include "sumologic.extension.api_base_url" . }}{{- end }}
 
 processors:
+{{- if eq (include "sumologic.dataVolumeTelemetry.enabled" .) "true" }}
+{{ include "sumologic.dataVolumeTelemetry.processors" . | indent 2 }}
+{{- end }}
 {{ if .Values.sumologic.logs.systemd.enabled }}
   attributes/extract_systemd_source_fields:
     actions:
@@ -561,6 +567,9 @@ processors:
 {{- end }}
 
 receivers:
+{{- if eq (include "sumologic.dataVolumeTelemetry.enabled" .) "true" }}
+{{ include "sumologic.dataVolumeTelemetry.receivers" . | indent 2 }}
+{{- end }}
 {{ if or .Values.sumologic.logs.collector.otelcol.enabled .Values.sumologic.logs.collector.otelcloudwatch.enabled }}
   otlp:
     protocols:
@@ -622,6 +631,9 @@ service:
     - sumologic
 {{- end }}
   pipelines:
+{{- if eq (include "sumologic.dataVolumeTelemetry.enabled" .) "true" }}
+{{ include "sumologic.dataVolumeTelemetry.pipelines" . | indent 4 }}
+{{- end }}
 {{ if or .Values.sumologic.logs.collector.otelcol.enabled .Values.sumologic.logs.collector.otelcloudwatch.enabled }}
 {{ if .Values.sumologic.logs.container.enabled }}
     logs/otlp/containers:
@@ -788,3 +800,6 @@ service:
                 without_type_suffix: true
                 without_units: true
                 without_scope_info: true
+{{- if eq (include "sumologic.dataVolumeTelemetry.enabled" .) "true" }}
+{{ include "sumologic.dataVolumeTelemetry.readers" . | indent 8 }}
+{{- end }}

@@ -1,4 +1,7 @@
 exporters:
+{{- if eq (include "sumologic.dataVolumeTelemetry.enabled" .) "true" }}
+{{ include "sumologic.dataVolumeTelemetry.exporters" (dict "Values" .Values "Chart" .Chart "fileStorage" .Values.sumologic.events.persistence.enabled) | indent 2 }}
+{{- end }}
   sumologic:
     client: {{ include "sumologic.sumo_client" . }}
 {{- if not .Values.sumologic.sourcelessMode }}
@@ -75,6 +78,9 @@ extensions:
 {{ include "sumologic.extension.api_base_url" . }}{{- end }}
 
 processors:
+{{- if eq (include "sumologic.dataVolumeTelemetry.enabled" .) "true" }}
+{{ include "sumologic.dataVolumeTelemetry.processors" . | indent 2 }}
+{{- end }}
   batch:
     send_batch_max_size: 2_048
     send_batch_size: 1024
@@ -154,6 +160,9 @@ processors:
 {{- end }}
 
 receivers:
+{{- if eq (include "sumologic.dataVolumeTelemetry.enabled" .) "true" }}
+{{ include "sumologic.dataVolumeTelemetry.receivers" . | indent 2 }}
+{{- end }}
 {{- if .Values.otelevents.reportConfigMaps }}
   k8sobjects/configmaps:
     auth_type: serviceAccount
@@ -186,6 +195,9 @@ service:
     - sumologic
 {{- end }}
   pipelines:
+{{- if eq (include "sumologic.dataVolumeTelemetry.enabled" .) "true" }}
+{{ include "sumologic.dataVolumeTelemetry.pipelines" . | indent 4 }}
+{{- end }}
 {{- if .Values.otelevents.reportConfigMaps }}
     logs/configmaps:
       exporters:
@@ -253,3 +265,6 @@ service:
                 without_type_suffix: true
                 without_units: true
                 without_scope_info: true
+{{- if eq (include "sumologic.dataVolumeTelemetry.enabled" .) "true" }}
+{{ include "sumologic.dataVolumeTelemetry.readers" . | indent 8 }}
+{{- end }}
