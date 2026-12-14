@@ -1,0 +1,190 @@
+---
+# Source: sumologic/templates/events/otelcol/configmap.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: RELEASE-NAME-sumologic-otelcol-events
+  namespace: sumologic
+  labels:
+    app: RELEASE-NAME-sumologic-otelcol-events
+    chart: "sumologic-%CURRENT_CHART_VERSION%"
+    release: "RELEASE-NAME"
+    heritage: "Helm"
+data:
+  config.yaml: |
+    exporters:
+      sumologic:
+        client: k8s_%CURRENT_CHART_VERSION%
+        log_format: otlp
+        sending_queue:
+          batch:
+            flush_timeout: 1s
+            max_size: 2048
+            min_size: 1024
+          enabled: true
+          queue_size: 1024000
+          storage: file_storage
+      sumologic/internal_metrics:
+        client: k8s_%CURRENT_CHART_VERSION%
+        metric_format: otlp
+        retry_on_failure:
+          max_elapsed_time: 0
+        sending_queue:
+          enabled: true
+          storage: file_storage
+    extensions:
+      file_storage:
+        directory: /var/lib/storage/events
+        fsync: false
+        recreate: false
+        timeout: 10s
+      health_check:
+        endpoint: ${env:MY_POD_IP}:13133
+      pprof: {}
+      sumologic:
+        clobber: true
+        collector_credentials_directory: /var/lib/storage/events/credentials
+        collector_fields:
+          cluster: kubernetes
+        collector_name: ${MY_POD_NAME}-kubernetes
+        ephemeral: true
+        installation_token: ${SUMOLOGIC_INSTALLATION_TOKEN}
+    processors:
+      batch:
+        send_batch_max_size: 2048
+        send_batch_size: 1024
+        timeout: 1s
+      filter/sumologic_configmaps:
+        logs:
+          include:
+            match_type: regexp
+            record_attributes:
+            - key: chart
+              value: ^sumologic.*
+      filter/sumologic_internal:
+        error_mode: ignore
+        metric_conditions:
+        - not IsMatch(metric.name, "^otelcol_(receiver_accepted_(log_records|metric_points|spans)|exporter_sent_(log_records|metric_points|spans)|process_(cpu_seconds|memory_rss|runtime_heap_alloc_bytes))$")
+        - datapoint.attributes["receiver"] == "otlp/sumologic_internal"
+        - datapoint.attributes["exporter"] == "sumologic/internal_metrics"
+        - scope.attributes["otelcol.component.id"] == "otlp/sumologic_internal"
+        - scope.attributes["otelcol.component.id"] == "sumologic/internal_metrics"
+        - scope.attributes["otelcol.pipeline.id"] == "metrics/internal"
+      resource/add_cluster:
+        attributes:
+        - action: upsert
+          key: cluster
+          value: kubernetes
+      resource/sumologic_internal_source:
+        attributes:
+        - action: upsert
+          key: _sourceCategory
+          value: collector/internal-metrics
+      source:
+        collector: kubernetes
+        source_category: kubernetes/events
+        source_category_prefix: ""
+        source_category_replace_dash: /
+        source_name: events
+      sumologic:
+        add_cloud_namespace: false
+      transform/add_timestamp:
+        log_statements:
+        - context: log
+          statements:
+          - set(time, Now()) where time_unix_nano == 0
+          - set(attributes["timestamp"], Int(time_unix_nano / 1000000))
+      transform/extract_configmap_name:
+        log_statements:
+        - context: log
+          statements:
+          - set(attributes["configmap_name"], body["metadata"]["name"]) where body["metadata"]["name"]
+            != nil
+          - set(attributes["chart"], body["metadata"]["labels"]["chart"]) where body["metadata"]["labels"]["chart"]
+            != nil
+      transform/sumologic_internal_attrs:
+        error_mode: ignore
+        metric_statements:
+        - context: datapoint
+          statements:
+          - keep_keys(attributes, ["receiver", "exporter", "processor", "otel.component.id",
+            "otelcol.component.id", "otel.pipeline.id", "otelcol.pipeline.id"])
+        - context: resource
+          statements:
+          - delete_matching_keys(attributes, "^service\\..*")
+        - context: scope
+          statements:
+          - delete_matching_keys(attributes, ".*")
+    receivers:
+      k8sobjects/configmaps:
+        auth_type: serviceAccount
+        objects:
+        - interval: 24h
+          mode: pull
+          name: configmaps
+          namespaces:
+          - sumologic
+      otlp/sumologic_internal:
+        protocols:
+          grpc:
+            endpoint: 127.0.0.1:24717
+      raw_k8s_events: {}
+    service:
+      extensions:
+      - health_check
+      - file_storage
+      - pprof
+      - sumologic
+      pipelines:
+        logs/configmaps:
+          exporters:
+          - sumologic
+          processors:
+          - transform/extract_configmap_name
+          - filter/sumologic_configmaps
+          - resource/add_cluster
+          - source
+          - sumologic
+          - transform/add_timestamp
+          receivers:
+          - k8sobjects/configmaps
+        logs/events:
+          exporters:
+          - sumologic
+          processors:
+          - resource/add_cluster
+          - source
+          - sumologic
+          - transform/add_timestamp
+          receivers:
+          - raw_k8s_events
+        metrics/internal:
+          exporters:
+          - sumologic/internal_metrics
+          processors:
+          - filter/sumologic_internal
+          - transform/sumologic_internal_attrs
+          - resource/sumologic_internal_source
+          receivers:
+          - otlp/sumologic_internal
+      telemetry:
+        logs:
+          level: info
+        metrics:
+          level: normal
+          readers:
+          - pull:
+              exporter:
+                prometheus:
+                  host: ${env:MY_POD_IP}
+                  port: 8888
+                  without_scope_info: true
+                  without_type_suffix: true
+                  without_units: true
+          - periodic:
+              exporter:
+                otlp:
+                  endpoint: 127.0.0.1:24717
+                  insecure: true
+                  protocol: grpc
+              interval: 300000

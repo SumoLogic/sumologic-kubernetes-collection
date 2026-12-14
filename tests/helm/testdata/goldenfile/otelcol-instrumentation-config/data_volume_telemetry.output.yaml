@@ -1,0 +1,255 @@
+---
+# Source: sumologic/templates/instrumentation/otelcol-instrumentation/configmap.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: RELEASE-NAME-sumologic-otelcol-instrumentation
+  namespace: sumologic
+  labels:
+    app: RELEASE-NAME-sumologic-otelcol-instrumentation
+    chart: "sumologic-%CURRENT_CHART_VERSION%"
+    release: "RELEASE-NAME"
+    heritage: "Helm"
+data:
+  otelcol.instrumentation.conf.yaml: |
+    exporters:
+      otlphttp/traces:
+        endpoint: http://RELEASE-NAME-sumologic-traces-gateway.sumologic:4318
+        sending_queue:
+          batch:
+            flush_timeout: 5s
+            max_size: 512
+            min_size: 256
+          enabled: true
+          queue_size: 256000
+      sumologic/internal_metrics:
+        client: k8s_%CURRENT_CHART_VERSION%
+        metric_format: otlp
+        retry_on_failure:
+          max_elapsed_time: 0
+        sending_queue:
+          enabled: true
+      sumologic/metrics:
+        client: k8s_%CURRENT_CHART_VERSION%
+        compression: gzip
+        decompose_otlp_histograms: true
+        decompose_otlp_summaries: true
+        log_format: otlp
+        max_request_body_size: 1048576
+        metric_format: otlp
+        retry_on_failure:
+          enabled: true
+          initial_interval: 5s
+          max_elapsed_time: 120s
+          max_interval: 30s
+        sending_queue:
+          batch:
+            flush_timeout: 5s
+            max_size: 512
+            min_size: 256
+          enabled: false
+          num_consumers: 10
+          queue_size: 1280000
+        timeout: 5s
+    extensions:
+      health_check:
+        endpoint: ${env:MY_POD_IP}:13133
+      pprof: {}
+      sumologic:
+        clobber: true
+        collector_credentials_directory: /tmp/.sumologic-otel-collector
+        collector_fields:
+          cluster: kubernetes
+        collector_name: ${MY_POD_NAME}-kubernetes
+        ephemeral: true
+        installation_token: ${SUMOLOGIC_INSTALLATION_TOKEN}
+    processors:
+      batch:
+        send_batch_max_size: 512
+        send_batch_size: 256
+        timeout: 5s
+      filter/sumologic_internal:
+        error_mode: ignore
+        metric_conditions:
+        - not IsMatch(metric.name, "^otelcol_(receiver_accepted_(log_records|metric_points|spans)|exporter_sent_(log_records|metric_points|spans)|process_(cpu_seconds|memory_rss|runtime_heap_alloc_bytes))$")
+        - datapoint.attributes["receiver"] == "otlp/sumologic_internal"
+        - datapoint.attributes["exporter"] == "sumologic/internal_metrics"
+        - scope.attributes["otelcol.component.id"] == "otlp/sumologic_internal"
+        - scope.attributes["otelcol.component.id"] == "sumologic/internal_metrics"
+        - scope.attributes["otelcol.pipeline.id"] == "metrics/internal"
+      k8sattributes:
+        auth_type: serviceAccount
+        extract:
+          annotations:
+          - from: pod
+            key_regex: (.*)
+            tag_name: k8s.pod.annotation.$$1
+          labels:
+          - from: pod
+            key_regex: (.*)
+            tag_name: k8s.pod.label.$$1
+          - from: namespace
+            key_regex: (.*)
+            tag_name: k8s.namespace.label.$$1
+          metadata:
+          - k8s.pod.name
+          - k8s.pod.uid
+          - k8s.deployment.name
+          - k8s.daemonset.name
+          - k8s.replicaset.name
+          - k8s.statefulset.name
+          - k8s.namespace.name
+          - k8s.node.name
+          - k8s.container.name
+          - service.name
+          - service.namespace
+        passthrough: false
+        pod_association:
+        - sources:
+          - from: resource_attribute
+            name: k8s.pod.uid
+        - sources:
+          - from: resource_attribute
+            name: k8s.pod.ip
+        - sources:
+          - from: resource_attribute
+            name: ip
+        - sources:
+          - from: connection
+        wait_for_metadata: true
+        wait_for_metadata_timeout: 10s
+      memory_limiter:
+        check_interval: 5s
+        limit_percentage: 90
+        spike_limit_percentage: 20
+      resource:
+        attributes:
+        - action: upsert
+          key: k8s.cluster.name
+          value: kubernetes
+      resource/sumologic_internal_source:
+        attributes:
+        - action: upsert
+          key: _sourceCategory
+          value: collector/internal-metrics
+      resourcedetection:
+        detectors:
+        - system
+        override: false
+        timeout: 10s
+      source:
+        annotation_prefix: k8s.pod.annotation.
+        collector: kubernetes
+        exclude:
+          k8s.container.name: ""
+          k8s.host.name: ""
+          k8s.namespace.name: ""
+          k8s.pod.name: ""
+        pod_key: k8s.pod.name
+        pod_name_key: k8s.pod.pod_name
+        pod_template_hash_key: k8s.pod.label.pod-template-hash
+        source_category: '%{k8s.namespace.name}/%{k8s.pod.pod_name}'
+        source_category_prefix: kubernetes/
+        source_category_replace_dash: /
+        source_host: '%{k8s.pod.hostname}'
+        source_name: '%{k8s.namespace.name}.%{k8s.pod.pod_name}.%{k8s.container.name}'
+      transform/sumologic_internal_attrs:
+        error_mode: ignore
+        metric_statements:
+        - context: datapoint
+          statements:
+          - keep_keys(attributes, ["receiver", "exporter", "processor", "otel.component.id",
+            "otelcol.component.id", "otel.pipeline.id", "otelcol.pipeline.id"])
+        - context: resource
+          statements:
+          - delete_matching_keys(attributes, "^service\\..*")
+        - context: scope
+          statements:
+          - delete_matching_keys(attributes, ".*")
+    receivers:
+      jaeger:
+        protocols:
+          grpc:
+            endpoint: ${env:MY_POD_IP}:14250
+          thrift_binary:
+            endpoint: ${env:MY_POD_IP}:6832
+          thrift_compact:
+            endpoint: ${env:MY_POD_IP}:6831
+          thrift_http:
+            endpoint: ${env:MY_POD_IP}:14268
+      otlp:
+        protocols:
+          grpc:
+            endpoint: ${env:MY_POD_IP}:4317
+          http:
+            endpoint: ${env:MY_POD_IP}:4318
+      otlp/deprecated:
+        protocols:
+          http:
+            endpoint: ${env:MY_POD_IP}:55681
+      otlp/sumologic_internal:
+        protocols:
+          grpc:
+            endpoint: 127.0.0.1:24717
+      zipkin:
+        endpoint: ${env:MY_POD_IP}:9411
+    service:
+      extensions:
+      - health_check
+      - pprof
+      - sumologic
+      pipelines:
+        metrics:
+          exporters:
+          - sumologic/metrics
+          processors:
+          - memory_limiter
+          - k8sattributes
+          - source
+          - resource
+          receivers:
+          - otlp
+          - otlp/deprecated
+        metrics/internal:
+          exporters:
+          - sumologic/internal_metrics
+          processors:
+          - filter/sumologic_internal
+          - transform/sumologic_internal_attrs
+          - resource/sumologic_internal_source
+          receivers:
+          - otlp/sumologic_internal
+        traces:
+          exporters:
+          - otlphttp/traces
+          processors:
+          - memory_limiter
+          - k8sattributes
+          - source
+          - resource
+          receivers:
+          - jaeger
+          - otlp
+          - otlp/deprecated
+          - zipkin
+      telemetry:
+        logs:
+          level: info
+        metrics:
+          level: normal
+          readers:
+          - pull:
+              exporter:
+                prometheus:
+                  host: ${env:MY_POD_IP}
+                  port: 8888
+                  without_scope_info: true
+                  without_type_suffix: true
+                  without_units: true
+          - periodic:
+              exporter:
+                otlp:
+                  endpoint: 127.0.0.1:24717
+                  insecure: true
+                  protocol: grpc
+              interval: 300000

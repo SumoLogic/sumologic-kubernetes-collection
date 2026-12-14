@@ -1,5 +1,8 @@
 {{ if .Values.sumologic.traces.enabled }}
 exporters:
+{{- if eq (include "sumologic.dataVolumeTelemetry.enabled" .) "true" }}
+{{ include "sumologic.dataVolumeTelemetry.exporters" (dict "Values" .Values "Chart" .Chart "fileStorage" .Values.tracesSampler.persistence.enabled) | indent 2 }}
+{{- end }}
 {{- if eq .Values.debug.instrumentation.tracesSampler.print true }}
   debug:
     verbosity: detailed
@@ -76,6 +79,9 @@ exporters:
 {{- end }}
 {{- end }}
 receivers:
+{{- if eq (include "sumologic.dataVolumeTelemetry.enabled" .) "true" }}
+{{ include "sumologic.dataVolumeTelemetry.receivers" . | indent 2 }}
+{{- end }}
   otlp:
     protocols:
       grpc:
@@ -83,6 +89,9 @@ receivers:
       http:
         endpoint: {{ template "sumologic.otlp_http_endpoint" . }}
 processors:
+{{- if eq (include "sumologic.dataVolumeTelemetry.enabled" .) "true" }}
+{{ include "sumologic.dataVolumeTelemetry.processors" . | indent 2 }}
+{{- end }}
   ## The memory_limiter processor is used to prevent out of memory situations on the collector.
   memory_limiter:
     ## check_interval is the time between measurements of memory usage for the
@@ -155,6 +164,9 @@ service:
     - sumologic
 {{- end }}
   pipelines:
+{{- if eq (include "sumologic.dataVolumeTelemetry.enabled" .) "true" }}
+{{ include "sumologic.dataVolumeTelemetry.pipelines" . | indent 4 }}
+{{- end }}
     traces:
       receivers: [otlp]
       processors:
@@ -189,4 +201,7 @@ service:
                 without_type_suffix: true
                 without_units: true
                 without_scope_info: true
+{{- if eq (include "sumologic.dataVolumeTelemetry.enabled" .) "true" }}
+{{ include "sumologic.dataVolumeTelemetry.readers" . | indent 8 }}
+{{- end }}
 {{- end }}

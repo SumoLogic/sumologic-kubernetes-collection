@@ -2,6 +2,9 @@
 {{ $tracesEnabled := .Values.sumologic.traces.enabled }}
 {{- if and $tracesEnabled $otelcolInstrumentationEnabled }}
 exporters:
+{{- if eq (include "sumologic.dataVolumeTelemetry.enabled" .) "true" }}
+{{ include "sumologic.dataVolumeTelemetry.exporters" (dict "Values" .Values "Chart" .Chart "fileStorage" false) | indent 2 }}
+{{- end }}
 {{- if eq .Values.debug.instrumentation.otelcolInstrumentation.print true }}
   debug:
     verbosity: detailed
@@ -103,6 +106,9 @@ exporters:
         port: '4317'
 {{- end }}
 receivers:
+{{- if eq (include "sumologic.dataVolumeTelemetry.enabled" .) "true" }}
+{{ include "sumologic.dataVolumeTelemetry.receivers" . | indent 2 }}
+{{- end }}
   jaeger:
     protocols:
       thrift_compact:
@@ -127,6 +133,9 @@ receivers:
     endpoint: {{ template "sumologic.zipkin_endpoint" . }}
 
 processors:
+{{- if eq (include "sumologic.dataVolumeTelemetry.enabled" .) "true" }}
+{{ include "sumologic.dataVolumeTelemetry.processors" . | indent 2 }}
+{{- end }}
   ## Source processor adds Sumo Logic related metadata
   source:
     annotation_prefix: "k8s.pod.annotation."
@@ -249,6 +258,9 @@ extensions:
 service:
   extensions: [health_check, pprof{{- if .Values.sumologic.sourcelessMode }}, sumologic{{- end }}]
   pipelines:
+{{- if eq (include "sumologic.dataVolumeTelemetry.enabled" .) "true" }}
+{{ include "sumologic.dataVolumeTelemetry.pipelines" . | indent 4 }}
+{{- end }}
     traces:
       receivers: [jaeger, otlp, otlp/deprecated, zipkin]
       processors:
@@ -297,4 +309,7 @@ service:
                 without_type_suffix: true
                 without_units: true
                 without_scope_info: true
+{{- if eq (include "sumologic.dataVolumeTelemetry.enabled" .) "true" }}
+{{ include "sumologic.dataVolumeTelemetry.readers" . | indent 8 }}
+{{- end }}
 {{- end }}

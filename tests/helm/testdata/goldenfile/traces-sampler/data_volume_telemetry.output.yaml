@@ -1,0 +1,137 @@
+---
+# Source: sumologic/templates/instrumentation/traces-sampler/configmap.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: RELEASE-NAME-sumologic-traces-sampler
+  namespace: sumologic
+  labels:
+    app: RELEASE-NAME-sumologic-traces-sampler
+    chart: "sumologic-%CURRENT_CHART_VERSION%"
+    release: "RELEASE-NAME"
+    heritage: "Helm"
+data:
+  traces.sampler.conf.yaml: |
+    exporters:
+      sumologic:
+        client: k8s_%CURRENT_CHART_VERSION%
+        sending_queue:
+          batch:
+            flush_timeout: 5s
+            max_size: 512
+            min_size: 256
+          enabled: true
+          num_consumers: 10
+          queue_size: 2560000
+      sumologic/internal_metrics:
+        client: k8s_%CURRENT_CHART_VERSION%
+        metric_format: otlp
+        retry_on_failure:
+          max_elapsed_time: 0
+        sending_queue:
+          enabled: true
+    extensions:
+      health_check:
+        endpoint: ${env:MY_POD_IP}:13133
+      pprof: {}
+      sumologic:
+        clobber: true
+        collector_credentials_directory: /tmp/.sumologic-otel-collector
+        collector_fields:
+          cluster: kubernetes
+        collector_name: ${MY_POD_NAME}-kubernetes
+        ephemeral: true
+        installation_token: ${SUMOLOGIC_INSTALLATION_TOKEN}
+    processors:
+      batch:
+        send_batch_max_size: 512
+        send_batch_size: 256
+        timeout: 5s
+      cascading_filter:
+        num_traces: 200000
+      filter/sumologic_internal:
+        error_mode: ignore
+        metric_conditions:
+        - not IsMatch(metric.name, "^otelcol_(receiver_accepted_(log_records|metric_points|spans)|exporter_sent_(log_records|metric_points|spans)|process_(cpu_seconds|memory_rss|runtime_heap_alloc_bytes))$")
+        - datapoint.attributes["receiver"] == "otlp/sumologic_internal"
+        - datapoint.attributes["exporter"] == "sumologic/internal_metrics"
+        - scope.attributes["otelcol.component.id"] == "otlp/sumologic_internal"
+        - scope.attributes["otelcol.component.id"] == "sumologic/internal_metrics"
+        - scope.attributes["otelcol.pipeline.id"] == "metrics/internal"
+      memory_limiter:
+        check_interval: 5s
+        limit_percentage: 90
+        spike_limit_percentage: 20
+      resource/sumologic_internal_source:
+        attributes:
+        - action: upsert
+          key: _sourceCategory
+          value: collector/internal-metrics
+      transform/sumologic_internal_attrs:
+        error_mode: ignore
+        metric_statements:
+        - context: datapoint
+          statements:
+          - keep_keys(attributes, ["receiver", "exporter", "processor", "otel.component.id",
+            "otelcol.component.id", "otel.pipeline.id", "otelcol.pipeline.id"])
+        - context: resource
+          statements:
+          - delete_matching_keys(attributes, "^service\\..*")
+        - context: scope
+          statements:
+          - delete_matching_keys(attributes, ".*")
+    receivers:
+      otlp:
+        protocols:
+          grpc:
+            endpoint: ${env:MY_POD_IP}:4317
+          http:
+            endpoint: ${env:MY_POD_IP}:4318
+      otlp/sumologic_internal:
+        protocols:
+          grpc:
+            endpoint: 127.0.0.1:24717
+    service:
+      extensions:
+      - health_check
+      - pprof
+      - sumologic
+      pipelines:
+        metrics/internal:
+          exporters:
+          - sumologic/internal_metrics
+          processors:
+          - filter/sumologic_internal
+          - transform/sumologic_internal_attrs
+          - resource/sumologic_internal_source
+          receivers:
+          - otlp/sumologic_internal
+        traces:
+          exporters:
+          - sumologic
+          processors:
+          - memory_limiter
+          - cascading_filter
+          receivers:
+          - otlp
+      telemetry:
+        logs:
+          level: info
+        metrics:
+          level: normal
+          readers:
+          - pull:
+              exporter:
+                prometheus:
+                  host: ${env:MY_POD_IP}
+                  port: 8888
+                  without_scope_info: true
+                  without_type_suffix: true
+                  without_units: true
+          - periodic:
+              exporter:
+                otlp:
+                  endpoint: 127.0.0.1:24717
+                  insecure: true
+                  protocol: grpc
+              interval: 300000

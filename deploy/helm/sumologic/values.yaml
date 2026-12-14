@@ -265,6 +265,19 @@ sumologic:
       useV2App: true
 
   collector:
+    ## Collection of the collectors' own internal telemetry (a small allowlist of otelcol_* metrics).
+    ## Opt-in. Only takes effect when sumologic.sourcelessMode is true.
+    ## The metrics are pushed over OTLP to a loopback receiver in each pod, in addition to the Prometheus
+    ## endpoint on port 8888, which is not changed.
+    dataVolumeTelemetry:
+      enabled: false
+      ## Push interval of the internal telemetry, in milliseconds
+      intervalMillis: 300000
+      ## Loopback port of the otlp/sumologic_internal receiver in each pod
+      port: 24717
+      ## Value of the _sourceCategory resource attribute set on the internal metrics
+      sourceCategory: collector/internal-metrics
+
     ## Configuration of additional collector fields
     ## https://www.sumologic.com/help/docs/manage/fields/#http-source-fields
     fields: {}
