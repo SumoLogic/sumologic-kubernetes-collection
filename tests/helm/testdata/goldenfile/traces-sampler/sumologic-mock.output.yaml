@@ -55,10 +55,6 @@ data:
         ephemeral: true
         installation_token: ${SUMOLOGIC_INSTALLATION_TOKEN}
     processors:
-      batch:
-        send_batch_max_size: 512
-        send_batch_size: 256
-        timeout: 5s
       cascading_filter:
         num_traces: 200000
       memory_limiter:

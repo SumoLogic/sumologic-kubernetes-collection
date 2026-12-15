@@ -186,6 +186,7 @@ processors:
         key: _sourceHost
 {{ end }}
 
+{{- if eq .Values.sumologic.useExporterBatching false }}
   ## The batch processor accepts spans and places them into batches grouped by node and resource
   batch:
     ## Maximum number of spans sent at once
@@ -194,6 +195,7 @@ processors:
     send_batch_size: 1_024
     ## Time duration after which a batch will be sent regardless of size
     timeout: 1s
+{{- end }}
 
 {{ if .Values.sumologic.logs.systemd.enabled }}
   filter/exclude_kubelet:

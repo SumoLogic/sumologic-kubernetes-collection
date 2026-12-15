@@ -61,6 +61,7 @@ processors:
     ## Maximum spike expected between the measurements of memory usage, in %.
     spike_limit_percentage: 20
 
+{{- if eq .Values.sumologic.useExporterBatching false }}
   ## The batch processor accepts spans and places them into batches grouped by node and resource
   batch:
     ## Number of spans after which a batch will be sent regardless of time
@@ -71,6 +72,7 @@ processors:
     timeout: 5s
     ## Never more than this many spans are being sent in a batch
     # send_batch_max_size: 512
+{{- end }}
 extensions:
   health_check:
     endpoint: {{ template "sumologic.healthEndpoint" . }}

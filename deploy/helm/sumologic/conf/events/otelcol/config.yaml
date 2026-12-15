@@ -75,10 +75,12 @@ extensions:
 {{ include "sumologic.extension.api_base_url" . }}{{- end }}
 
 processors:
+{{- if eq .Values.sumologic.useExporterBatching false }}
   batch:
     send_batch_max_size: 2_048
     send_batch_size: 1024
     timeout: 1s
+{{- end }}
   resource/add_cluster:
     attributes:
       - action: upsert
