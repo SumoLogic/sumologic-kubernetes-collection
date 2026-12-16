@@ -3,7 +3,7 @@ entries:
   sumologic:
   - apiVersion: v2
     appVersion: 6.6.0-0-g123db76d16
-    created: "2026-12-16T07:07:19.762475537Z"
+    created: "2026-12-16T07:07:39.461230172Z"
     dependencies:
     - condition: kube-prometheus-stack.enabled,sumologic.metrics.enabled
       name: kube-prometheus-stack
@@ -35,7 +35,7 @@ entries:
       version: 0.14.1
     description: A Helm chart for collecting Kubernetes logs, metrics, traces and
       events into Sumo Logic.
-    digest: 4448630d08db8dbdca619376f52658fef7b3cef67c13b2f9f7d8b5da7818ae01
+    digest: 83a9c7ba07bf3dbd773de4fcbd7231c561a9539a203795255815117ee553e5d2
     home: https://github.com/SumoLogic/sumologic-kubernetes-collection
     icon: https://raw.githubusercontent.com/SumoLogic/sumologic-kubernetes-collection/main/images/sumo_logic_logo.png
     keywords:
@@ -59114,4 +59114,4 @@ entries:
     urls:
     - https://sumologic.github.io/sumologic-kubernetes-collection/dev/sumologic-2.19.1-10-g1857f34416.tgz
     version: 2.19.1-10-g1857f34416
-generated: "2026-12-16T07:07:19.716716254Z"
+generated: "2026-12-16T07:07:39.43045069Z"
