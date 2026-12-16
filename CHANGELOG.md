@@ -7,7 +7,34 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 <!-- towncrier release notes start -->
 
-## [v6.5.0]
+## [v6.6.0]
+
+### Released 2026-12-16
+
+### Changed
+
+- chore(deps): bump Helm release tailing-sidecar-operator from 0.21.0 to 0.21.1 [#4404]
+- chore(deps): bump Helm release opentelemetry-operator from 0.129.3 to 0.130.0 [#4405]
+- chore(deps): bump public.ecr.aws/sumologic/sumologic-mock Docker tag to v2.31.0 [#4406]
+- chore(deps): bump Helm release prometheus-windows-exporter from 0.14.0 to 0.14.1 [#4408]
+- chore(deps): bump Helm release opentelemetry-operator from 0.130.0 to 0.131.0 [#4411]
+- chore(deps): bump public.ecr.aws/sumologic/autoinstrumentation-nodejs Docker tag to v0.84.1 [#4412]
+- fix(deps): bump kubernetes-tools-kubectl to 2.32.0 [#4417]
+
+### Fixed
+
+- fix: omit batch processor config when useExporterBatching is enabled [#4414]
+
+[#4404]: https://github.com/SumoLogic/sumologic-kubernetes-collection/pull/4404
+[#4405]: https://github.com/SumoLogic/sumologic-kubernetes-collection/pull/4405
+[#4406]: https://github.com/SumoLogic/sumologic-kubernetes-collection/pull/4406
+[#4408]: https://github.com/SumoLogic/sumologic-kubernetes-collection/pull/4408
+[#4411]: https://github.com/SumoLogic/sumologic-kubernetes-collection/pull/4411
+[#4412]: https://github.com/SumoLogic/sumologic-kubernetes-collection/pull/4412
+[#4417]: https://github.com/SumoLogic/sumologic-kubernetes-collection/pull/4417
+[#4414]: https://github.com/SumoLogic/sumologic-kubernetes-collection/pull/4414
+
+[v6.6.0]: https://github.com/SumoLogic/sumologic-kubernetes-collection/releases/v6.6.0## [v6.5.0]
 
 ### Released 2026-11-30
 
