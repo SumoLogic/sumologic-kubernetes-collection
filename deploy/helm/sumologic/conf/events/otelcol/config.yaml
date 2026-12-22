@@ -147,12 +147,9 @@ processors:
 
   ## Filter to only include configmaps with chart label starting with "sumologic"
   filter/sumologic_configmaps:
-    logs:
-      include:
-        match_type: regexp
-        record_attributes:
-          - key: chart
-            value: ^sumologic.*
+    error_mode: ignore
+    log_conditions:
+      - not IsMatch(log.attributes["chart"], "^sumologic.*")
 {{- end }}
 
 receivers:
