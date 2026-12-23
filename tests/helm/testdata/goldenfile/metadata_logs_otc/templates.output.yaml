@@ -55,89 +55,53 @@ data:
           from_attribute: _HOSTNAME
           key: _sourceHost
       filter/exclude_kubelet:
-        logs:
-          exclude:
-            match_type: strict
-            record_attributes:
-            - key: _SYSTEMD_UNIT
-              value: kubelet.service
+        error_mode: ignore
+        log_conditions:
+        - log.attributes["_SYSTEMD_UNIT"] == "kubelet.service"
       filter/exclude_kubelet_hostname:
-        logs:
-          exclude:
-            match_type: regexp
-            record_attributes:
-            - key: _HOSTNAME
-              value: my_kubelet_excludeHostRegex
+        error_mode: ignore
+        log_conditions:
+        - IsMatch(log.attributes["_HOSTNAME"], "my_kubelet_excludeHostRegex")
       filter/exclude_kubelet_priority:
-        logs:
-          exclude:
-            match_type: regexp
-            record_attributes:
-            - key: PRIORITY
-              value: my_kubelet_excludePriorityRegex
+        error_mode: ignore
+        log_conditions:
+        - IsMatch(log.attributes["PRIORITY"], "my_kubelet_excludePriorityRegex")
       filter/exclude_kubelet_syslog:
-        logs:
-          exclude:
-            match_type: regexp
-            record_attributes:
-            - key: SYSLOG_FACILITY
-              value: my_kubelet_excludeFacilityRegex
+        error_mode: ignore
+        log_conditions:
+        - IsMatch(log.attributes["SYSLOG_FACILITY"], "my_kubelet_excludeFacilityRegex")
       filter/exclude_kubelet_unit:
-        logs:
-          exclude:
-            match_type: regexp
-            record_attributes:
-            - key: _SYSTEMD_UNIT
-              value: my_kubelet_excludeUnitRegex
+        error_mode: ignore
+        log_conditions:
+        - IsMatch(log.attributes["_SYSTEMD_UNIT"], "my_kubelet_excludeUnitRegex")
       filter/exclude_systemd_hostname:
-        logs:
-          exclude:
-            match_type: regexp
-            record_attributes:
-            - key: _HOSTNAME
-              value: my_systemd_excludeHostRegex
+        error_mode: ignore
+        log_conditions:
+        - IsMatch(log.attributes["_HOSTNAME"], "my_systemd_excludeHostRegex")
       filter/exclude_systemd_priority:
-        logs:
-          exclude:
-            match_type: regexp
-            record_attributes:
-            - key: PRIORITY
-              value: my_systemd_excludePriorityRegex
+        error_mode: ignore
+        log_conditions:
+        - IsMatch(log.attributes["PRIORITY"], "my_systemd_excludePriorityRegex")
       filter/exclude_systemd_syslog:
-        logs:
-          exclude:
-            match_type: regexp
-            record_attributes:
-            - key: SYSLOG_FACILITY
-              value: my_systemd_excludeFacilityRegex
+        error_mode: ignore
+        log_conditions:
+        - IsMatch(log.attributes["SYSLOG_FACILITY"], "my_systemd_excludeFacilityRegex")
       filter/exclude_systemd_unit:
-        logs:
-          exclude:
-            match_type: regexp
-            record_attributes:
-            - key: _SYSTEMD_UNIT
-              value: my_systemd_excludeUnitRegex
+        error_mode: ignore
+        log_conditions:
+        - IsMatch(log.attributes["_SYSTEMD_UNIT"], "my_systemd_excludeUnitRegex")
       filter/include_containers:
-        logs:
-          include:
-            match_type: regexp
-            record_attributes:
-            - key: k8s.container.name
-              value: .+
+        error_mode: ignore
+        log_conditions:
+        - not IsMatch(log.attributes["k8s.container.name"], ".+")
       filter/include_kubelet:
-        logs:
-          include:
-            match_type: strict
-            record_attributes:
-            - key: _SYSTEMD_UNIT
-              value: kubelet.service
+        error_mode: ignore
+        log_conditions:
+        - log.attributes["_SYSTEMD_UNIT"] != "kubelet.service"
       filter/include_systemd:
-        logs:
-          include:
-            match_type: regexp
-            record_attributes:
-            - key: _SYSTEMD_UNIT
-              value: .+
+        error_mode: ignore
+        log_conditions:
+        - not IsMatch(log.attributes["_SYSTEMD_UNIT"], ".+")
       groupbyattrs/containers:
         keys:
         - k8s.container.id
