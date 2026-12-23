@@ -7,7 +7,25 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 <!-- towncrier release notes start -->
 
-## [v6.6.0]
+## [v6.7.0]
+
+### Released 2026-12-23
+
+### Changed
+
+- chore(deps): bump public.ecr.aws/sumologic/kube-state-metrics Docker tag to v2.21.0 [#4415]
+- chore(deps): bump Helm release opentelemetry-operator from 0.131.0 to 0.132.0 [#4419]
+- chore(deps): bump public.ecr.aws/sumologic/telegraf Docker tag to v1.41.0 [#4420]
+- chore(deps): bump sumologic-otel-collector [#4423]
+- chore: update kube tools to 2.33 [#4427]
+
+[#4415]: https://github.com/SumoLogic/sumologic-kubernetes-collection/pull/4415
+[#4419]: https://github.com/SumoLogic/sumologic-kubernetes-collection/pull/4419
+[#4420]: https://github.com/SumoLogic/sumologic-kubernetes-collection/pull/4420
+[#4423]: https://github.com/SumoLogic/sumologic-kubernetes-collection/pull/4423
+[#4427]: https://github.com/SumoLogic/sumologic-kubernetes-collection/pull/4427
+
+[v6.7.0]: https://github.com/SumoLogic/sumologic-kubernetes-collection/releases/v6.7.0## [v6.6.0]
 
 ### Released 2026-12-16
 

@@ -23,7 +23,8 @@ release.
 
 | version                                                                                                   | planned end of life date |
 | --------------------------------------------------------------------------------------------------------- | ------------------------ |
-| [v6.6](https://github.com/SumoLogic/sumologic-kubernetes-collection/tree/release-v6.5/docs/README.md)     | TBD                      |
+| [v6.7](https://github.com/SumoLogic/sumologic-kubernetes-collection/tree/release-v6.5/docs/README.md)     | TBD                      |
+| [v6.6](https://github.com/SumoLogic/sumologic-kubernetes-collection/tree/release-v6.5/docs/README.md)     | 2027-07-12               |
 | [v6.5](https://github.com/SumoLogic/sumologic-kubernetes-collection/tree/release-v6.5/docs/README.md)     | 2027-06-12               |
 | [v6.4](https://github.com/SumoLogic/sumologic-kubernetes-collection/tree/release-v6.4/docs/README.md)     | 2027-05-30               |
 | [v6.3](https://github.com/SumoLogic/sumologic-kubernetes-collection/tree/release-v6.3/docs/README.md)     | 2027-05-17               |
